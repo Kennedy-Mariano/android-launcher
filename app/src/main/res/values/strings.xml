@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Orbit Launcher</string>
+    <string name="settings_label">Orbit Settings</string>
+    <string name="accessibility_label">Orbit gestures</string>
+    <string name="accessibility_desc">Allows Orbit Launcher to lock the screen when you use the "Lock screen" gesture (for example, double-tap on the home screen). Orbit does not read or collect any screen content.</string>
+</resources>
