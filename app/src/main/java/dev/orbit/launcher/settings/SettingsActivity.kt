@@ -101,6 +101,7 @@ import dev.orbit.launcher.data.PageIndicatorStyle
 import dev.orbit.launcher.data.SearchBarPosition
 import dev.orbit.launcher.data.ThemeMode
 import dev.orbit.launcher.data.toComposeShape
+import dev.orbit.launcher.BuildConfig
 import dev.orbit.launcher.orbit
 import dev.orbit.launcher.system.LockScreenService
 import dev.orbit.launcher.system.SystemActions
@@ -511,12 +512,13 @@ private fun DrawerPage(s: LauncherSettings, update: Update) {
 @Composable
 private fun GesturesPage(s: LauncherSettings, update: Update) {
     val context = LocalContext.current
+    val actions = GestureAction.entries.filter { BuildConfig.HAS_LOCK_GESTURE || it != GestureAction.LOCK_SCREEN }
     PrefGroup("Home screen gestures") {
-        ChoicePref("Swipe up", s.swipeUp, GestureAction.entries, { it.label }) { v -> update { it.copy(swipeUp = v) } }
-        ChoicePref("Swipe down", s.swipeDown, GestureAction.entries, { it.label }) { v -> update { it.copy(swipeDown = v) } }
-        ChoicePref("Double tap", s.doubleTap, GestureAction.entries, { it.label }) { v -> update { it.copy(doubleTap = v) } }
+        ChoicePref("Swipe up", s.swipeUp, actions, { it.label }) { v -> update { it.copy(swipeUp = v) } }
+        ChoicePref("Swipe down", s.swipeDown, actions, { it.label }) { v -> update { it.copy(swipeDown = v) } }
+        ChoicePref("Double tap", s.doubleTap, actions, { it.label }) { v -> update { it.copy(doubleTap = v) } }
     }
-    val usesLock = GestureAction.LOCK_SCREEN in listOf(s.swipeUp, s.swipeDown, s.doubleTap)
+    val usesLock = BuildConfig.HAS_LOCK_GESTURE && GestureAction.LOCK_SCREEN in listOf(s.swipeUp, s.swipeDown, s.doubleTap)
     if (usesLock) {
         PrefGroup("Lock screen") {
             ActionPref(

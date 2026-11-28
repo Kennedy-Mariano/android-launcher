@@ -14,6 +14,7 @@ import android.provider.AlarmClock
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.widget.Toast
+import dev.orbit.launcher.BuildConfig
 import dev.orbit.launcher.settings.SettingsActivity
 
 object SystemActions {
@@ -49,6 +50,10 @@ object SystemActions {
     }
 
     fun lockScreen(context: Context) {
+        if (!BuildConfig.HAS_LOCK_GESTURE) {
+            toast(context, "Lock screen gesture isn't included in this build")
+            return
+        }
         if (LockScreenService.lock()) return
         toast(context, "Turn on “Orbit gestures” to lock the screen with a gesture")
         context.startSafely(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))

@@ -40,7 +40,7 @@ Built with Kotlin and Jetpack Compose (Material 3). Min SDK 26 (Android 8.0), ta
 
 ### Gestures
 - Configurable **swipe up**, **swipe down**, and **double tap**: app drawer, search, notifications, quick settings, lock screen, launcher settings, or nothing.
-- "Lock screen" uses an optional accessibility service (*Orbit gestures*). Its only job is to turn the screen off; it reads no screen content.
+- "Lock screen" is only in the **full** build flavor (see below). It uses an accessibility service (*Orbit gestures*) whose only job is to turn the screen off; it reads no screen content.
 
 ### Backup
 - Export or import all settings and the home layout as a JSON file.
@@ -62,7 +62,23 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Then press Home and choose **Orbit Launcher**, or open **Orbit Settings** from the app list and tap **Set as default**.
 
-A minified release build (`./gradlew assembleRelease`) is signed with the debug key for easy sideloading. Configure your own signing before publishing.
+### Build flavors
+| Flavor | Command | Notes |
+|---|---|---|
+| `standard` (default) | `./gradlew assembleStandardRelease` | No accessibility service. Sideloads without Google Play Protect blocking it. |
+| `full` | `./gradlew assembleFullRelease` | Adds the accessibility service for the "Lock screen" gesture. Play Protect may block sideloading this one. |
+
+### Release signing
+Create a `keystore.properties` file in the project root (it is git-ignored):
+
+```
+storeFile=orbit-release.jks
+storePassword=...
+keyAlias=orbit
+keyPassword=...
+```
+
+Without it, release builds fall back to the debug key. Keep your keystore safe: Android only installs updates signed with the same key.
 
 ## Project layout
 

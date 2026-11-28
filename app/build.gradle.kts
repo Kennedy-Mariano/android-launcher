@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -17,14 +19,45 @@ android {
         versionName = "1.0.0"
     }
 
+    // Release signing: put your keystore details in keystore.properties (git-ignored).
+    // Without it, release builds fall back to the debug key.
+    val keystoreProps = Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    signingConfigs {
+        if (keystoreProps.containsKey("storeFile")) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
+    flavorDimensions += "features"
+    productFlavors {
+        // Default build: no accessibility service, so Play Protect doesn't block sideloading.
+        create("standard") {
+            dimension = "features"
+            isDefault = true
+            buildConfigField("boolean", "HAS_LOCK_GESTURE", "false")
+        }
+        // Adds the optional accessibility service that powers the "Lock screen" gesture.
+        create("full") {
+            dimension = "features"
+            versionNameSuffix = "-full"
+            buildConfigField("boolean", "HAS_LOCK_GESTURE", "true")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so the release APK can be sideloaded directly.
-            // Replace with your own signing config before publishing.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -37,6 +70,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests {
